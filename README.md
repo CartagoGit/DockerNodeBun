@@ -389,6 +389,14 @@ docker build \
 
 The GitHub workflow fills those from `.github/matrices.yml`.
 
+> **Note:** when bumping `ARG VERSION` in the `Dockerfile`, also update
+> the `ENV VERSION=…` and `ENV NODEBUN_IMAGE_VERSION=…` literals that
+> follow the multiline ENV block. The workflow only injects the ARG,
+> not the literal ENVs — they exist because `cartagodocker/zsh:v2.0.0`
+> already exports `ENV VERSION=2.0.0` and Docker would otherwise
+> shadow the ARG with that inherited value. See `[2.0.2]` in
+> [CHANGELOG.md](./CHANGELOG.md).
+
 GitHub Actions (secrets `DOCKERHUB_USERNAME`, `DOCKERHUB_PASSWORD`; variable `DOCKERHUB_REPO`):
 
 | Trigger | What happens |

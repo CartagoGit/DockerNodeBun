@@ -39,6 +39,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is a patch on X.Y.Z because the change is a runtime bump with
   repo-file edits (no new feature, no breaking change).
 
+### Fixed
+- **`VERSION` / `NODEBUN_IMAGE_VERSION` shadowed by inherited zsh
+  ENV.** `cartagodocker/zsh:v2.0.0` defines `ENV VERSION=2.0.0`,
+  and within a multiline `ENV ... \` block Docker evaluates the
+  right-hand side against the inherited ENV (not against the
+  `ARG VERSION` declared above). Previously invisible because
+  `ARG VERSION=2.0.0` happened to match the inherited value. After
+  bumping ARG to `2.0.2`, the in-container `VERSION` still showed
+  `2.0.0` (verified with `docker inspect`). `VERSION` and
+  `NODEBUN_IMAGE_VERSION` are now exported on their own `ENV`
+  lines *after* the multiline block, which lets Docker treat them
+  as a fresh assignment and override the inherited value. **When
+  bumping `ARG VERSION`, the literals below the multiline block
+  must be bumped in lockstep** — the GitHub Actions workflow only
+  injects the ARG.
+
 ## [2.0.0] - 2026-08-23
 
 Pin **`FROM cartagodocker/zsh:v2.0.0`**. CMD without ENTRYPOINT.

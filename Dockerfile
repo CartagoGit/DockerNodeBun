@@ -73,10 +73,17 @@ COPY scripts/bun_wrapper.zsh \
 # NODEBUN_IMAGE_VERSION = this image. A child FROM nodebun that sets
 # its own VERSION must not make dockernodebun --version lie (same idea
 # as ZSH_IMAGE_VERSION on cartagodocker/zsh).
+#
+# VERSION y NODEBUN_IMAGE_VERSION se exportan en lineas propias (no
+# dentro del bloque multilinea) porque `cartagodocker/zsh:v2.0.0` ya
+# define `ENV VERSION=2.0.0`, y dentro de un bloque `ENV ... \` con
+# continuacion, Docker evalua la derecha contra el ENV heredado y NO
+# contra el ARG declarado arriba (repro minimo hecho en este commit).
+# Si los pones en una linea propia, Docker los procesa como un ENV
+# nuevo que sobrescribe el heredado. Mantenerlos sincronizados con
+# `ARG VERSION` arriba es responsabilidad del bump (mismo X.Y.Z).
 ENV DEBIAN_FRONTEND=noninteractive \
     PATH=${NODE_BIN}:${BUN_BIN}:${FNM_BIN}:${PATH} \
-    VERSION=${VERSION} \
-    NODEBUN_IMAGE_VERSION=${VERSION} \
     NODE_DEFAULT_VERSION=${NODE_DEFAULT_VERSION} \
     FNM_BIN=${FNM_BIN} \
     FNM_DIR=${FNM_DIR} \
@@ -84,6 +91,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
     BUN_HOME=${BUN_HOME} \
     BUN_INSTALL=${BUN_HOME} \
     IS_INTO_CONTAINER=true
+
+# Override de los ENV heredados del FROM cartagodocker/zsh:v2.0.0
+# (VERSION=2.0.0, NODEBUN_IMAGE_VERSION no definido alli pero el patron
+# es el mismo). Si bumpeas ARG VERSION, debes actualizar tambien estos
+# literales. El workflow de GitHub Actions solo inyecta el ARG.
+ENV VERSION=2.0.2
+ENV NODEBUN_IMAGE_VERSION=2.0.2
 
 # Comentarios FUERA del bloque RUN (un `#` a mitad de `\` trunca el
 # instruction en parsers Docker/BuildKit). Contrato:
