@@ -169,7 +169,7 @@ which login PATH keeps. Interactive zsh still runs `fnm env` from .zshrc;
   ZSH_IMAGE_VERSION      Parent zsh tag (dockerzsh --version)
   SUDO_PASSWORD          Optional; applied on first shell (zsh base)
 
-Tag shape: v{X.Y.Z}_n{node}_b{bun}  e.g. v2.0.0_n26.3.1_b1.3.14
+Tag shape: v{X.Y.Z}_n{node}_b{bun}  e.g. v2.0.0_n26.3.1_b1.4.2
 X.Y.Z is repo corrections; n…_b… is the runtime matrix. No latest.
 
 libatomic1 is installed (bun needs it). unzip / ca-certificates / sudo

@@ -18,7 +18,7 @@ the daily CLI are inherited — details live there.
 Tags are **exact**. There is no `latest` / `stable`. Pin the matrix you need.
 
 ```dockerfile
-FROM cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+FROM cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
 ```
 
 > Pin **`cartagodocker/zsh:v2.0.0`**. There is no `latest`.
@@ -90,7 +90,7 @@ On `PATH` (`/usr/local/bin`) for every uid and every shell. `libatomic1` is for 
 | bun AVX2 zip + baseline zip | ~**2 × 90–110 MB** unpacked | ~34 MB + ~34 MB zips |
 | fnm | ~8 MB | ~3 MB zip |
 | `libatomic1` | ~0.04 MB | tiny |
-| **Whole tag** (local 2.0.0 on Hub zsh 2.0.0, Node 26) | **~695 MB** | Hub layers (not listed for every matrix) |
+| **Whole tag** (local 2.0.2 on Hub zsh 2.0.0, Node 26) | **~695 MB** | Hub layers (not listed for every matrix) |
 
 Two bun builds on purpose: `/usr/local/bin/bun` is a **bash** wrapper (`bun_wrapper.zsh` — historical `.zsh` name, `#!/bin/bash`) that picks AVX2 vs baseline from `/proc/cpuinfo`. That **doubles** bun on disk. Silent unless `BUN_WRAPPER_DEBUG=1`. One Node is baked (`fnm install` of the matrix); extra `fnm install` at runtime grows `FNM_DIR`.
 
@@ -104,14 +104,14 @@ Defined in [`.github/matrices.yml`](./.github/matrices.yml):
 
 | Matrix | Node | Bun | npm | fnm | Status |
 |---|---|---|---|---|---|
-| `n22.21.1_b1.3.14` | `22.21.1` | `1.3.14` | `10.9.4` | `1.38.1` | ✅ Node 22 LTS |
-| `n26.3.1_b1.3.14` | `26.3.1` | `1.3.14` | `12.0.1` | `1.39.0` | ✅ Node 26 current |
+| `n22.21.1_b1.4.2` | `22.21.1` | `1.4.2` | `10.9.4` | `1.38.1` | ✅ Node 22 LTS |
+| `n26.3.1_b1.4.2` | `26.3.1` | `1.4.2` | `12.0.1` | `1.39.0` | ✅ Node 26 current |
 
 ```text
 v{X.Y.Z}_n{node MAJOR.MINOR.PATCH}_b{bun MAJOR.MINOR.PATCH}
 ```
 
-Examples: `v2.0.0_n22.21.1_b1.3.14`, `v2.0.0_n26.3.1_b1.3.14`.
+Examples: `v2.0.2_n22.21.1_b1.4.2`, `v2.0.2_n26.3.1_b1.4.2`.
 
 `X.Y.Z` counts repo corrections (Dockerfile, wrapper, docs) and is published on **all** active matrices in parallel. Full policy: [VERSIONING.md](./VERSIONING.md).
 
@@ -137,7 +137,7 @@ zsh extras (p10k) load from `~/.zshrc` and need a **TTY**. Interactive bash/sh a
 Needs a **TTY** (`-it` or `exec -it`).
 
 ```bash
-# Hub: IMG=cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+# Hub: IMG=cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
 IMG=nodebun-local:dev
 docker run --rm -it --user 1000:1000 -w /home/ubuntu \
   -v "$HOME/.ssh:/$USER/.ssh:ro" \
@@ -155,7 +155,7 @@ The container stays up **without** a shell. Typical:
 ```yaml
 services:
   app:
-    image: cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+    image: cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
     command: ["tail", "-f", "/dev/null"]
     user: "1000:1000"
     working_dir: /work
@@ -172,7 +172,7 @@ docker compose exec app bun install
 ```
 
 ```bash
-docker run --rm cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14 node --version
+docker run --rm cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2 node --version
 ```
 
 `docker run --rm image bash` and `docker run --rm image node --version` work because there is no ENTRYPOINT swallowing the command (`cartagodocker/zsh:v2.0.0`).
@@ -184,7 +184,7 @@ docker run --rm cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14 node --version
 Inherited from zsh. Global files (`/usr/share/globally/.zshrc`) are `644` root:root — uid `1000` cannot overwrite them. Use `sudo` or `add_text_to_zshrc` (NOPASSWD). `node`/`npm`/`bun` do not need sudo.
 
 ```bash
-docker run --rm -it --user 1000:1000 cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+docker run --rm -it --user 1000:1000 cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
 # inside:
 sudo -n id                 # default: no password
 sudo-password              # prompt; afterwards sudo asks for it
@@ -195,7 +195,7 @@ sudo-nopasswd              # back to NOPASSWD
 Password at start (not baked into the image):
 
 ```bash
-docker run --rm -it -e SUDO_PASSWORD=secret cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+docker run --rm -it -e SUDO_PASSWORD=secret cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
 ```
 
 Compose `user: "1000:1000"` drops extra groups, so the sudoers rule is `ALL`, not `%sudo`.
@@ -279,7 +279,7 @@ Inherited from zsh. Bind host `~/.ssh` and type `ssh` / `git`. Root or any uid �
 ```yaml
 services:
   app:
-    image: cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+    image: cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
     volumes:
       - ~/.ssh:/${USER}/.ssh:ro
       - ~/.gitconfig:/${USER}/.gitconfig:ro
@@ -289,7 +289,7 @@ services:
 docker run --rm -it \
   -v "$HOME/.ssh:/$USER/.ssh:ro" \
   -v "$HOME/.gitconfig:/$USER/.gitconfig:ro" \
-  cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+  cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
 # inside: ssh git@github.com
 #         git commit   # author = host user.name, not ubuntu@id
 ```
@@ -327,7 +327,7 @@ fnm use 20.19.0    # this shell only; a new shell is back on the matrix
 Inside a running container **`dockernodebun`** is the zsh catalogue first (`dockerzsh --help`), then NodeBun extras. Not the host `docker` CLI.
 
 ```bash
-docker run --rm cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14 dockernodebun --help
+docker run --rm cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2 dockernodebun --help
 docker compose exec app dockernodebun --help
 ```
 
@@ -364,7 +364,7 @@ dockernodebun node --version | node -v
 ## 🧱 Child image
 
 ```dockerfile
-FROM cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14
+FROM cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install
@@ -378,12 +378,12 @@ Keep `SHELL ["/bin/sh", "-c"]` if you override it (`cartagodocker/zsh:v2.0.0` al
 
 ```bash
 docker build \
-    --build-arg VERSION=2.0.0 \
+    --build-arg VERSION=2.0.2 \
     --build-arg NODE_DEFAULT_VERSION=26.3.1 \
-    --build-arg BUN_VERSION=1.3.14 \
+    --build-arg BUN_VERSION=1.4.2 \
     --build-arg FNM_VERSION=1.39.0 \
     --build-arg NPM_VERSION=12.0.1 \
-    -t cartagodocker/nodebun:v2.0.0_n26.3.1_b1.3.14 \
+    -t cartagodocker/nodebun:v2.0.2_n26.3.1_b1.4.2 \
     -f ./Dockerfile ./
 ```
 

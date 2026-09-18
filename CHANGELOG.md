@@ -26,6 +26,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `wc -m README.md` is over 25000. A `main` push that does not
   change `README.md` does not run the Hub description job.
 
+## [2.0.2] - 2026-09-18
+
+### Changed
+- **Bun 1.3.14 → 1.4.2** in both active matrices
+  (`n22.21.1_b1.4.2`, `n26.3.1_b1.4.2`). `Dockerfile` `ARG BUN_VERSION`,
+  `ARG VERSION` (now `2.0.2` — patch bump because the repo also
+  changed: `Dockerfile` + `matrices.yml` + this entry + `README.md`),
+  and `.github/matrices.yml` updated. Bun 1.4 writes
+  `lockfileVersion: 2` lockfiles; consumers pinned to `b1.3.14` images
+  must migrate or stay on the previous tag. Per `VERSIONING.md`: this
+  is a patch on X.Y.Z because the change is a runtime bump with
+  repo-file edits (no new feature, no breaking change).
+
 ## [2.0.0] - 2026-08-23
 
 Pin **`FROM cartagodocker/zsh:v2.0.0`**. CMD without ENTRYPOINT.
