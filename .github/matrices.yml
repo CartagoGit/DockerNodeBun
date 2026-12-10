@@ -4,6 +4,26 @@
 # cuando se pushea un tag v{X.Y.Z} en la rama principal. El workflow
 # .github/workflows/docker-hub-update.yml lo lee al construir.
 #
+# ## Familias de Node (`nodeFamilies`)
+#
+# Una "familia" es una major de Node que este repo mantiene viva, junto con
+# el major de npm que se instala por encima (el npm que trae Node se
+# sustituye por ese).
+#
+# El auto-refresco (.github/workflows/auto-update-matrix.yml) lee este
+# bloque: cuando sale una versión nueva de Node, bun, fnm o npm, refresca
+# SOLO la matriz de esa familia y deja las demás intactas. Aquí es donde se
+# declara qué familias existen; las matrices concretas de abajo son el
+# resultado.
+#
+# Añadir una familia nueva (ej. cuando Node publica una LTS nueva):
+#   1. Añadir la entrada en `nodeFamilies` con su major de npm.
+#   2. Commitear en main.
+#   3. El auto-refresco crea la matriz `active` de esa familia y publica
+#      la imagen. A mano también vale: añadir la entrada en `matrices`.
+#
+# ## Matrices (`matrices`)
+#
 # Cómo añadir una nueva matriz:
 #   1. Añadir una entrada abajo con status: active y las versiones.
 #   2. Commitear en main.
@@ -22,7 +42,12 @@
 #   2. Commitear en main. Los tags ya publicados en DockerHub siguen
 #      disponibles (este repo no borra imágenes).
 #
-# Esquema de cada entrada:
+# Esquema de cada familia (`nodeFamilies`):
+#   major:       Major de Node que se mantiene viva (22, 24, 26...).
+#   npmMajor:    Major de npm que se instala con esa familia de Node.
+#   description: Una frase en ASCII. Aparece en logs y en el README.
+#
+# Esquema de cada entrada de `matrices`:
 #   name:        Identificador corto que se usa en el tag final.
 #                Formato: n{node-3-segments}_b{bun-3-segments}.
 #                Si bun cambia de major, el nombre cambia (los consumidores
@@ -41,12 +66,55 @@
 # Las versiones de node/bun/fnm/npm son siempre 3 segmentos — el patch
 # importa (CVEs de V8, fixes del loader TS de bun, etc.).
 #
+# Las entradas `deprecated` son las que ya se publicaron y todavia consume
+# alguien (la imagen del runner de E2E de logistics-app usa n22.21.1_b1.4.2):
+# un tag trigger NO las vuelve a publicar; para eso, un tag matrix. Cuando
+# nadie las consuma, se quitan del manifiesto (las imágenes ya publicadas
+# siguen en DockerHub: este repo no borra imágenes).
+#
 # Historial de cambios del manifiesto vive en git log de este archivo.
 # No mantener un changelog separado.
 
+nodeFamilies:
+  - major: 22
+    npmMajor: 10
+    description: "Node 22 LTS"
+
+  - major: 24
+    npmMajor: 11
+    description: "Node 24 LTS"
+
+  - major: 26
+    npmMajor: 12
+    description: "Node 26 current"
+
 matrices:
-  - name: n22.21.1_b1.4.2
+  - name: n22.24.0_b1.4.5
     status: active
+    node: 22.24.0
+    bun: 1.4.5
+    fnm: 1.39.0
+    npm: 10.9.11
+    description: "Node 22 LTS"
+
+  - name: n24.24.0_b1.4.5
+    status: active
+    node: 24.24.0
+    bun: 1.4.5
+    fnm: 1.39.0
+    npm: 11.21.3
+    description: "Node 24 LTS"
+
+  - name: n26.15.0_b1.4.5
+    status: active
+    node: 26.15.0
+    bun: 1.4.5
+    fnm: 1.39.0
+    npm: 12.2.3
+    description: "Node 26 current"
+
+  - name: n22.21.1_b1.4.2
+    status: deprecated
     node: 22.21.1
     bun: 1.4.2
     fnm: 1.38.1
@@ -54,7 +122,7 @@ matrices:
     description: "Node 22 LTS"
 
   - name: n26.3.1_b1.4.2
-    status: active
+    status: deprecated
     node: 26.3.1
     bun: 1.4.2
     fnm: 1.39.0

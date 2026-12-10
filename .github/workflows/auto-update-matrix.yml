@@ -1,0 +1,68 @@
+name: Auto-refresco del manifesto de matrices
+
+# Qué hace este workflow:
+#   Mira las ultimas versiones publicadas de Node, bun, fnm y npm; si el
+#   manifiesto (.github/matrices.yml) se ha quedado corto, lo actualiza,
+#   bumpea el contador X.Y.Z, refresca el README (que es la descripcion de
+#   Docker Hub) y pide la publicacion de las imagenes.
+#
+# Se ejecuta solo, una vez al dia. El script es
+# .github/scripts/refresh-matrix.sh (tambien se puede lanzar a mano:
+# `bash .github/scripts/refresh-matrix.sh --readme-only`).
+#
+# Detalle importante: un push hecho con GITHUB_TOKEN NO dispara workflows
+# (limite de GitHub), asi que la publicacion no se pide con el push del
+# tag sino explicitamente con `gh workflow run`.
+
+on:
+  schedule:
+    # Diario a las 06:17 UTC (fuera de las horas punta de GitHub).
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publicar (commit + tag + imagenes). false = solo informe.'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # commit y tag del refresco
+  actions: write    # dispatch del workflow de publicacion
+
+concurrency:
+  group: auto-refresco-matrices
+  cancel-in-progress: false
+
+jobs:
+  refrescar:
+    name: Refrescar matrices y publicar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        # v5.1.0 (Node 24; GitHub depreca Node 20 en actions/checkout v4.x).
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0     # historia completa: hace falta para el rebase
+                              # y para ver los tags que ya existen.
+          fetch-tags: true
+
+      - name: Install yq
+        # yq lee el manifiesto .github/matrices.yml. Pineamos a SHA para
+        # reproducibilidad y supply-chain (misma version que usa el
+        # workflow de publicacion).
+        run: |
+          YQ_VERSION="v4.40.5"
+          YQ_SHA="0d6aaf1cf44a8d18fbc7ed0ef14f735a8df8d2e314c4cc0f0242d35c0a440c95"
+          curl -fsSL "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64" \
+                  -o /usr/local/bin/yq
+          echo "${YQ_SHA}  /usr/local/bin/yq" | sha256sum -c -
+          chmod +x /usr/local/bin/yq
+          yq --version
+
+      - name: Refrescar el manifiesto y publicar
+        env:
+          # En el cron se publica siempre; a mano, segun el input.
+          PUBLISH: ${{ github.event_name == 'schedule' && '1' || (github.event.inputs.publish == 'true' && '1' || '0') }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/refresh-matrix.sh

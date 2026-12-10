@@ -26,6 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `wc -m README.md` is over 25000. A `main` push that does not
   change `README.md` does not run the Hub description job.
 
+## [2.1.0] - 2026-12-10
+
+### Added
+- **Auto-refresco de las matrices (`.github/workflows/auto-update-matrix.yml`).** Un workflow diario (06:17 UTC) mira las ultimas versiones publicadas de Node, de bun, de fnm y de npm y, si el manifiesto se ha quedado corto, actualiza `.github/matrices.yml`, bumpea el contador `X.Y.Z`, refresca el README (que es la descripcion de Docker Hub) y pide la publicacion de las imagenes. La logica esta en `.github/scripts/refresh-matrix.sh` (se puede lanzar a mano: `bash .github/scripts/refresh-matrix.sh`, o `--readme-only` para refrescar solo el README). El workflow de publicacion no salta solo: un push hecho con `GITHUB_TOKEN` no dispara workflows (limite de GitHub), asi que la publicacion se pide explicitamente con `gh workflow run`.
+- **Familias de Node (`nodeFamilies` en el manifiesto).** Bloque nuevo que declara que majors de Node se mantienen vivas y con que major de npm va cada una (22 -> npm 10, 24 -> npm 11, 26 -> npm 12). Es lo que lee el auto-refresco: cuando sale una version nueva de Node, bun, fnm o npm, refresca SOLO la matriz de esa familia y deja las demas intactas. Si el manifiesto no lo tiene, se deriva de las matrices activas (retrocompatible).
+
+### Changed
+- **Matrices al dia y familia nueva de Node 24.** `n22.21.1_b1.4.2` -> `n22.24.0_b1.4.5` (node 22.24.0, bun 1.4.5, fnm 1.39.0, npm 10.9.11), `n26.3.1_b1.4.2` -> `n26.15.0_b1.4.5` (node 26.15.0, bun 1.4.5, fnm 1.39.0, npm 12.2.3) y matriz nueva `n24.24.0_b1.4.5` (node 24.24.0, bun 1.4.5, fnm 1.39.0, npm 11.21.3). Las dos anteriores quedan como `deprecated`: se han publicado y todavia las consume alguien, pero un tag trigger ya no las vuelve a publicar. Bump **minor** de `X.Y.Z` (2.0.2 -> 2.1.0) porque se anade una matriz en paralelo, que `VERSIONING.md` considera feature compatible.
+- **El README (descripcion de Docker Hub) se refresca con el manifiesto.** Los tags de los ejemplos, la tabla de matrices y los `--build-arg` apuntan ahora a `v2.1.0_*`. Antes se quedaban viejos en cada bumpeada: el tag antiguo seguia existiendo, asi que no rompia nada, pero el Hub mostraba una imagen que ya no era la vigente.
+
 ## [2.0.2] - 2026-09-18
 
 ### Changed

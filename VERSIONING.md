@@ -301,6 +301,52 @@ Cómo eliminar una matriz:
 2. Commitear en `main`. Los tags ya publicados siguen disponibles en
    DockerHub (este repo no borra imágenes).
 
+### Auto-refresco del manifesto (automatico)
+
+Desde 2.1.0 el manifiesto se refresca solo: `.github/workflows/auto-update-matrix.yml`
+se ejecuta a diario (06:17 UTC) y llama a `.github/scripts/refresh-matrix.sh`.
+
+Que hace:
+
+1. Resuelve la ultima version publicada de Node (una por familia), de bun,
+   de fnm y de npm (el npm del major que declara la familia).
+2. Calcula la matriz `active` de cada familia declarada en `nodeFamilies`.
+3. Si el manifiesto ya esta al dia, no hace nada (idempotente).
+4. Si no: reescribe el manifiesto, refresca el README (la descripcion de
+   Docker Hub), bumpea el contador `X.Y.Z` y pide la publicacion.
+
+Reglas de bump del auto-refresco:
+
+- **Aparece una familia nueva** (una major de Node que no estaba
+  declarada) -> **minor** (`Y+1`, `Z=0`): matriz nueva en paralelo, que
+  `VERSIONING.md` considera feature compatible.
+- **Solo cambian versiones** -> **patch** (`Z+1`).
+- El contador sube **siempre**, incluso cuando solo cambian fnm o npm: el
+  tag de la imagen es `v{X.Y.Z}_n{node}_b{bun}`, asi que si el nombre de
+  la matriz no cambia el tag seria el mismo que el ya publicado en
+  DockerHub (que se salta por idempotencia). Subir `Z` garantiza un tag
+  nuevo -> una imagen nueva.
+
+Publicacion: el auto-refresco hace push del commit y del tag con
+`GITHUB_TOKEN`. Un push hecho con `GITHUB_TOKEN` **no** dispara workflows
+(limite de GitHub), asi que la publicacion de las imagenes se pide
+explicitamente con `gh workflow run docker-hub-update.yml -f tag_name=v{X.Y.Z}`
+(por eso el workflow necesita permiso `actions: write`). Lo mismo aplica a
+la descripcion de Docker Hub (`update-dockerhub-description.yml`).
+
+A mano, todo esto se puede hacer sin esperar al cron:
+
+```bash
+# Solo el informe (dry-run): no toca nada.
+bash .github/scripts/refresh-matrix.sh
+
+# Refrescar solo el README (tags, tabla y --build-arg).
+bash .github/scripts/refresh-matrix.sh --readme-only
+```
+
+O desde GitHub: *Actions -> Auto-refresco del manifesto de matrices ->
+Run workflow* (el input `publish` decide si llega a publicar).
+
 ### Release manual (mismo flujo, sin GH Actions)
 
 Si necesitas construir imágenes localmente (sin tag trigger):

@@ -24,11 +24,11 @@ SHELL ["/bin/sh", "-c"]
 #     muestre la version de correcciones aplicada.
 #   - Para bumpear: editar este ARG default + commitear + tag con el
 #     mismo X.Y.Z en todas las matrices.
-ARG VERSION=2.0.2
-ARG NODE_DEFAULT_VERSION=26.3.1
-ARG BUN_VERSION=1.4.2
+ARG VERSION=2.1.0
+ARG NODE_DEFAULT_VERSION=26.15.0
+ARG BUN_VERSION=1.4.5
 ARG FNM_VERSION=1.39.0
-ARG NPM_VERSION=12.0.1
+ARG NPM_VERSION=12.2.3
 
 ARG SHARE_HOME=/usr/share
 ARG BIN_HOME=/usr/local/bin
